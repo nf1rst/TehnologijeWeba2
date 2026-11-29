@@ -4,6 +4,7 @@ import PatientForm from '../components/patients/PatientForm.jsx';
 import { useEffect, useState } from 'react';
 import { speciesHttp } from '../services/SpeciesService.jsx';
 import { patientHttp } from '../services/patientService.jsx';
+import { ownerHttp } from '../services/OwnerService.jsx';
 
 const INITIAL_VALUES = {
   name: '',
@@ -35,8 +36,11 @@ export default function PatientEditPage() {
 
   useEffect(()=>{
     speciesHttp.getAll().then(setSpecies).catch(showError)
-    //set owners
+    ownerHttp.getAll().then(setOwners).catch(showError);
   }, [])
+
+  console.log(species)
+  console.log(owners)
 
   useEffect(()=>{
     if(isEdit){
