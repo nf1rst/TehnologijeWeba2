@@ -39,9 +39,6 @@ export default function PatientEditPage() {
     ownerHttp.getAll().then(setOwners).catch(showError);
   }, [])
 
-  console.log(species)
-  console.log(owners)
-
   useEffect(()=>{
     if(isEdit){
       patientHttp

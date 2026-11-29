@@ -15,7 +15,7 @@ class OwnerService extends ApiService{
         return response.data;
     }
 
-    async createOwner(payload={}){
+    async insert(params={}){
         const response = await this.instance.post('')
         return response.data;
     }
