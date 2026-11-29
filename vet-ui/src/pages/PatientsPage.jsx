@@ -7,8 +7,8 @@ import PatientFilters from '../components/patients/PatientFilters.jsx';
 import { useEffect, useState } from 'react';
 import { patientHttp } from '../services/patientService.jsx';
 import { speciesHttp } from '../services/SpeciesService.jsx';
-
-
+import { confirm} from 'react-confirm-alert'
+import 'react-confirm-alert/style.css'
 
 export default function PatientsPage() {  
   const [patients, setPatients]=useState([]);
@@ -74,6 +74,19 @@ export default function PatientsPage() {
 
   const rows = filteredPatients.slice(firstPostIndex, lastPostIndex);
 
+  async function handleDelete(patientId){
+    // confirm alert - https://www.npmjs.com/package/react-confirm-alert
+    try{
+      if(await confirm({title:"Delete this patient?", message:"This action cannot be undone", tone:'danger'})){
+        await patientHttp.delete(patientId)
+        setPatients((prev=>prev.filter(p=>p.id!==patientId)))
+    }}
+    catch(err){
+      setError(err)
+    }
+
+  }
+
   return (
     <>
       <div className="page__head">
@@ -109,7 +122,7 @@ export default function PatientsPage() {
             renderActions={(row) => (
               <>
                 <Link to={`/patients/${row.id}/edit`} className="btn btn--ghost">Edit</Link>
-                <button type="button" className="btn btn--ghost" onClick={() => {}}>Delete</button>
+                <button type="button" className="btn btn--ghost" onClick={()=>handleDelete(row.id)}>Delete</button>
               </>
             )}
           />

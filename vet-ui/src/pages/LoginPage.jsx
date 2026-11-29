@@ -17,8 +17,8 @@ export default function LoginPage() {
     setServerError('')
 
     const formData = new FormData(e.currentTarget)
-    const email = formData.get('email')?.trim();
-    const password = formData.get('password')?.trim();
+    const email = formData.get('email')?.trim()
+    const password = formData.get('password')?.trim()
 
     const nextErrors={}
     if(!email) nextErrors.email= 'Email is mandatory'
@@ -34,6 +34,7 @@ export default function LoginPage() {
       const response = await loginHttp.login({email, password})
       localStorage.setItem('token', response.token)
       localStorage.setItem('user', JSON.stringify(response.user))
+      debugger;
       navigator("/patients")
     }
     catch(err){
@@ -50,6 +51,8 @@ export default function LoginPage() {
         <form className="form" noValidate onSubmit={handleLogin}>
           <FormField label="Email" type="text" name="email" />
           <FormField label="Password" type="password" name="password"/>
+          {serverError && <p className='errors'>Fail: {serverError} </p>}
+
           <div className="form__actions">
             <button type="submit" disabled={submitting} className="btn">{submitting? 'Submitting': 'Login'}</button>
             <p>Don't have an account? <a href="/register"> Register here</a></p>
