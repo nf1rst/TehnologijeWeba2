@@ -1,0 +1,14 @@
+FROM node:alpine AS development
+
+ENV NODE_ENV development
+
+WORKDIR /react-app
+
+COPY ./package*.json /react-app
+RUN npm install
+
+EXPOSE 5173
+
+COPY . .
+
+CMD ["npm","run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]

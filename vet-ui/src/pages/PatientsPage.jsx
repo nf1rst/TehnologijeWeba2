@@ -5,10 +5,10 @@ import DataTable from '../components/ui/DataTable.jsx';
 import Pagination from '../components/ui/Pagination.jsx';
 import PatientFilters from '../components/patients/PatientFilters.jsx';
 import { useEffect, useState } from 'react';
-import { patientHttp } from '../services/patientService.jsx';
 import { speciesHttp } from '../services/SpeciesService.jsx';
 import { confirm} from 'react-confirm-alert'
 import 'react-confirm-alert/style.css'
+import { patientHttp } from '../services/PatientService.jsx';
 
 export default function PatientsPage() {  
   const [patients, setPatients]=useState([]);

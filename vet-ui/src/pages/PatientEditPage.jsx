@@ -3,8 +3,8 @@ import Card from '../components/ui/Card.jsx';
 import PatientForm from '../components/patients/PatientForm.jsx';
 import { useEffect, useState } from 'react';
 import { speciesHttp } from '../services/SpeciesService.jsx';
-import { patientHttp } from '../services/patientService.jsx';
 import { ownerHttp } from '../services/OwnerService.jsx';
+import { patientHttp } from '../services/PatientService.jsx';
 
 const INITIAL_VALUES = {
   name: '',
