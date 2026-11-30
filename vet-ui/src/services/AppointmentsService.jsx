@@ -17,6 +17,11 @@ class AppointmentService extends ApiService{
         var response = await this.instance.post('',params)
         return response.data;
     }
+    async updateToDone(appointmentId){
+        const params={status:'done'}
+        var response =await this.instance.patch(`${appointmentId}`,params)
+        return response.data;
+    }
 }
 
 export const appointmentHttp = new AppointmentService();

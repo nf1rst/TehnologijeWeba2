@@ -2,7 +2,7 @@ import Card from '../components/ui/Card.jsx';
 import AppointmentList from '../components/appointments/AppointmentList.jsx';
 import { useEffect, useState } from 'react';
 import { appointmentHttp } from '../services/AppointmentsService.jsx';
-import { useParams } from 'react-router-dom';
+import { Link, NavLink, useParams } from 'react-router-dom';
 import { patientHttp } from '../services/patientService.jsx';
 
 export default function PatientAppointmentsTab() {
@@ -29,16 +29,23 @@ export default function PatientAppointmentsTab() {
         setFetching(false)
       }
     }
-    if(id) loadAppointments(id)
+    if(id) loadAppointments()
   }, [id])
 
+  async function handleCancel(appointment){
+    console.log(appointment)
+  }
+  async function handleMarkDone(appointment){
+    console.log(appointment)
+    // var response  = await appointmentHttp.updateToDone(appointment.id)
+  }
   return (
     <Card title="Appointments" actions={<button type="button" className="btn">Book appointment</button>}>
       {errors && <p className="field__error" role="alert">{errors}</p>}
       {fetching ? (
         <p>Loading appointments...</p>
       ) : (
-        <AppointmentList appointments={patientAppointments} canEdit onCancel={() => {}} onMarkDone={() => {}} />
+        <AppointmentList appointments={patientAppointments} canEdit onCancel={handleCancel} onMarkDone={handleMarkDone} />
       )}
     </Card>
   );
