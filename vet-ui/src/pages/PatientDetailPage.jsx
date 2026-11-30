@@ -1,7 +1,7 @@
 import { Outlet, NavLink, useParams } from 'react-router-dom';
 import Card from '../components/ui/Card.jsx';
 import { useEffect, useState } from 'react';
-import { patientHttp } from '../services/patientService.jsx';
+import { patientHttp } from '../services/PatientService.jsx';
 
 export default function PatientDetailPage() {
   const { id } = useParams();

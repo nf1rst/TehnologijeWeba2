@@ -3,7 +3,7 @@ import AppointmentList from '../components/appointments/AppointmentList.jsx';
 import { useEffect, useState } from 'react';
 import { appointmentHttp } from '../services/AppointmentsService.jsx';
 import { Link, NavLink, useParams } from 'react-router-dom';
-import { patientHttp } from '../services/patientService.jsx';
+import { patientHttp } from '../services/PatientService.jsx';
 
 export default function PatientAppointmentsTab() {
 

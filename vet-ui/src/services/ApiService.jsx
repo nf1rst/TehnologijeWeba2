@@ -1,9 +1,11 @@
 import axios from 'axios';
 
+const baseHost = import.meta.env.VITE_API_URL || 'http://localhost:4200';
+
 export class ApiService {
   constructor(endpoint) {
     this.instance = axios.create({
-      baseURL: `http://localhost:4200${endpoint}`,
+      baseURL: `${baseHost}${endpoint}`,
       headers: {
         'Content-Type': 'application/json',
       },

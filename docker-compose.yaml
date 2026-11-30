@@ -1,0 +1,18 @@
+services:
+  vet-backend:
+    build: ./veterinarska-ambulanta
+    ports: 
+      - "3000:4200"
+    volumes:
+      - ./veterinarska-ambulanta/data:/app/data
+
+  vet-frontend:
+    build: ./vet-ui
+    ports:
+      - "5000:5173"
+    environment:
+      VITE_API_URL: http://localhost:3000
+    depends_on:
+      vet-backend:
+        condition: service_started
+      

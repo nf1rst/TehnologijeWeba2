@@ -9,7 +9,6 @@ import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 
-// Route table only. No logic here (I3: 4+ routes, one parameterized, one nested, shared layout, 404).
 export default function App() {
   return (
     <Routes>
