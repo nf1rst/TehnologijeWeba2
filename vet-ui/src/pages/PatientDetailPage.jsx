@@ -1,16 +1,35 @@
 import { Outlet, NavLink, useParams } from 'react-router-dom';
 import Card from '../components/ui/Card.jsx';
-import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
+import { useEffect, useState } from 'react';
+import { patientHttp } from '../services/patientService.jsx';
 
-// Parent of the nested routes: patient info on top, child route renders in <Outlet />.
 export default function PatientDetailPage() {
   const { id } = useParams();
-  // TODO(logic): load patient by id (?_embed=owner&_embed=species). A 404 from the API means "not found".
   const status = 'succeeded';
-  const patient = { id, name: 'Luna', breed: 'Labrador', dateOfBirth: '2019-04-02', weightKg: 28.4, chipNumber: '123456789012345' };
+
+  const [fetching, setFetching]=useState(false)
+  const [patient, setPatient]=useState({})
+  const [errors, setErrors]=useState('')
+
+  useEffect(()=>{
+    async function loadPatientData(){
+      try{
+        setFetching(true)
+        var response= await patientHttp.getById(id)
+        setPatient(response)
+      }
+      catch(err){
+        setErrors(err.response?.data?.message)
+      }
+      finally{
+        setFetching(false)
+      }
+    }
+    if(id) loadPatientData(id)
+  },[id])
 
   return (
-    <AsyncBoundary status={status} isEmpty={!patient} emptyTitle="Patient not found">
+    <>
       <div className="page__head">
         <h1>{patient.name}</h1>
       </div>
@@ -27,6 +46,6 @@ export default function PatientDetailPage() {
         <NavLink to={`/patients/${id}/edit`}>Edit patient</NavLink>
       </nav>
       <Outlet />
-    </AsyncBoundary>
+      </>
   );
 }

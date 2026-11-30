@@ -27,6 +27,11 @@ class PatientService extends ApiService{
     var response = await this.instance.delete(`${id}`)
     return response.data;
   }
+
+  async getAppointmentsByPatientId(id){
+    var response = await this.instance.get(`${id}/appointments`)
+    return response.data;
+  }
 }
 
 export const patientHttp=new PatientService();

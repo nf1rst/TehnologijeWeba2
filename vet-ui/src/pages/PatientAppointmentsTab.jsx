@@ -1,20 +1,52 @@
 import Card from '../components/ui/Card.jsx';
-import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
 import AppointmentList from '../components/appointments/AppointmentList.jsx';
+import { useEffect, useState } from 'react';
+import { appointmentHttp } from '../services/AppointmentsService.jsx';
+import { Link, NavLink, useParams } from 'react-router-dom';
+import { patientHttp } from '../services/patientService.jsx';
 
-// Nested index route. Data: GET /patients/:id/appointments
 export default function PatientAppointmentsTab() {
-  // TODO(logic): fetch via store/hook using useParams().id
-  const appointments = [
-    { id: 1, date: '2027-01-12', time: '09:30', reason: 'Annual vaccination', status: 'scheduled', price: 35 },
-    { id: 2, date: '2026-09-03', time: '11:00', reason: 'Skin check', status: 'done', price: 20, vetNote: 'Healing well.' },
-  ];
 
+  const [patientAppointments, setPatientAppointments]=useState([])
+  const [fetching, setFetching]=useState(false)
+  const [errors, setErrors]=useState('')
+  const [serverError, setServerError]=useState('')
+  const {id}= useParams(); //https://stackoverflow.com/questions/57444203/get-id-from-url-in-react-js
+
+  useEffect(()=>{
+    async function loadAppointments(){
+      try{
+        setFetching(true)
+        setErrors('')
+
+        const res = await patientHttp.getAppointmentsByPatientId(id)
+        setPatientAppointments(res)
+      }
+      catch(err){
+        setErrors(err.response?.data?.message);
+      }
+      finally{
+        setFetching(false)
+      }
+    }
+    if(id) loadAppointments()
+  }, [id])
+
+  async function handleCancel(appointment){
+    console.log(appointment)
+  }
+  async function handleMarkDone(appointment){
+    console.log(appointment)
+    // var response  = await appointmentHttp.updateToDone(appointment.id)
+  }
   return (
     <Card title="Appointments" actions={<button type="button" className="btn">Book appointment</button>}>
-      <AsyncBoundary status="succeeded" isEmpty={appointments.length === 0} emptyTitle="No appointments yet" emptyHint="Book the first one for this patient.">
-        <AppointmentList appointments={appointments} canEdit onCancel={() => {}} onMarkDone={() => {}} />
-      </AsyncBoundary>
+      {errors && <p className="field__error" role="alert">{errors}</p>}
+      {fetching ? (
+        <p>Loading appointments...</p>
+      ) : (
+        <AppointmentList appointments={patientAppointments} canEdit onCancel={handleCancel} onMarkDone={handleMarkDone} />
+      )}
     </Card>
   );
 }

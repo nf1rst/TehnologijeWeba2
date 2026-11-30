@@ -34,7 +34,7 @@ export default function LoginPage() {
       const response = await loginHttp.login({email, password})
       localStorage.setItem('token', response.token)
       localStorage.setItem('user', JSON.stringify(response.user))
-      debugger;
+      
       navigator("/patients")
     }
     catch(err){
