@@ -75,9 +75,8 @@ label{color:var(--nice-blue)}
 select {color:var(--nice-blue); background-color: var(--nice-light-grey);}
 .dl div dd{color: var(--nice-blue);}
 .have-account {color: var(--nice-blue);}
-.form__actions .auth{display: block;text-align: center; align-content: center;} 
-.form__actions .auth{width: 90%;}
-
+.form__actions{display: block; text-align: center; align-content: center;} 
+.auth{width: 100%;text-align: center;}
 
 .green{background-color:rgb(14, 94, 14); color:white;}
 .red{background-color:rgb(148, 8, 8); color:white;}
