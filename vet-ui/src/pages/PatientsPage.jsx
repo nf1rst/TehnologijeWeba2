@@ -9,6 +9,7 @@ import { speciesHttp } from '../services/SpeciesService.jsx';
 import { confirm} from 'react-confirm-alert'
 import 'react-confirm-alert/style.css'
 import { patientHttp } from '../services/PatientService.jsx';
+import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
 
 export default function PatientsPage() {  
   const [patients, setPatients]=useState([]);
@@ -21,9 +22,12 @@ export default function PatientsPage() {
   const [selectedSpeciesId, setSelectedSpeciesID]= useState('')
   const [neuteredFilter, setNeuteredFilter]=useState('')
 
+  const [status, setStatus]=useState('loading')
+
   useEffect(()=>{
     async function loadPatients(){
       try{
+        setStatus('loading')
         setLoading(true);
         const patientRes = await patientHttp.getAll();
         const speciesRes = await speciesHttp.getAll();
@@ -33,9 +37,11 @@ export default function PatientsPage() {
 
         setPatients(patientsList);
         setSpecies(speciesList);
+        setStatus('succeeded')
       }
       catch(err){
         setError(err)
+        setStatus('failed')
       }
       finally{
         setLoading(false)
@@ -43,7 +49,6 @@ export default function PatientsPage() {
     }
     loadPatients()
   }, []); 
-  const status = 'succeeded';
 
   
   const columns = [
@@ -113,7 +118,7 @@ export default function PatientsPage() {
             setCurrentPage(1)
           }} />
         </div>
-
+        <AsyncBoundary status={status} error={error} >
           <DataTable
             columns={columns}
             rows={rows}
@@ -121,8 +126,8 @@ export default function PatientsPage() {
             onSort={() => {}}
             renderActions={(row) => (
               <>
-                <Link to={`/patients/${row.id}/edit`} className="btn btn--ghost">Edit</Link>
-                <button type="button" className="btn btn--ghost" onClick={()=>handleDelete(row.id)}>Delete</button>
+                <Link to={`/patients/${row.id}/edit`} className="btn btn--ghost green">Edit</Link>
+                <button type="button" className="btn btn--ghost red" onClick={()=>handleDelete(row.id)}>Delete</button>
               </>
             )}
           />
@@ -130,6 +135,8 @@ export default function PatientsPage() {
             setPostsPerPage(newSize);
             setCurrentPage(1);
           }} />
+      </AsyncBoundary>
+
       </Card>
     </>
   );

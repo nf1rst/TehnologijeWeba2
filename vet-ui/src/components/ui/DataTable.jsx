@@ -1,9 +1,5 @@
 import SortableHeader from './SortableHeader.jsx';
 
-// Domain-free table. Own implementation (no table libraries allowed).
-// columns: [{ key, label, sortable?, render?(row) }]
-// sort: { key, direction } | null
-// rows arrive already searched/sorted/paginated by logic functions.
 export default function DataTable({ columns, rows, sort, onSort, renderActions }) {
   return (
     <div className="table-wrap">

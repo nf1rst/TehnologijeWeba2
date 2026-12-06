@@ -1,4 +1,3 @@
-// Decides which of the five request states to show, so pages stay clean.
 // status: 'idle' | 'loading' | 'failed' | 'succeeded'
 // error: { kind: 'network' | 'unauthorized' | 'server' | 'other', message }
 const ERROR_TEXT = {

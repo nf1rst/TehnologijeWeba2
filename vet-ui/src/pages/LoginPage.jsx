@@ -53,9 +53,9 @@ export default function LoginPage() {
           <FormField label="Password" type="password" name="password"/>
           {serverError && <p className='errors'>Fail: {serverError} </p>}
 
-          <div className="form__actions">
-            <button type="submit" disabled={submitting} className="btn">{submitting? 'Submitting': 'Login'}</button>
-            <p>Don't have an account? <a href="/register"> Register here</a></p>
+          <div className="form__actions auth">
+            <button type="submit" disabled={submitting} className="btn auth">{submitting? 'Submitting': 'Login'}</button>
+            <p className='have-account'>Don't have an account? <a href="/register"> Register here</a></p>
           </div>
         </form>
       </Card>

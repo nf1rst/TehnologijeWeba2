@@ -2,27 +2,26 @@ import { Outlet, NavLink, useParams } from 'react-router-dom';
 import Card from '../components/ui/Card.jsx';
 import { useEffect, useState } from 'react';
 import { patientHttp } from '../services/PatientService.jsx';
+import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
 
 export default function PatientDetailPage() {
   const { id } = useParams();
-  const status = 'succeeded';
 
-  const [fetching, setFetching]=useState(false)
   const [patient, setPatient]=useState({})
   const [errors, setErrors]=useState('')
+  const [state, setState]=useState('loading')
 
   useEffect(()=>{
     async function loadPatientData(){
       try{
-        setFetching(true)
+        setState('loading')
         var response= await patientHttp.getById(id)
         setPatient(response)
+        setState('succeeded')
       }
       catch(err){
         setErrors(err.response?.data?.message)
-      }
-      finally{
-        setFetching(false)
+        setState('failed')
       }
     }
     if(id) loadPatientData(id)
@@ -33,6 +32,7 @@ export default function PatientDetailPage() {
       <div className="page__head">
         <h1>{patient.name}</h1>
       </div>
+      <AsyncBoundary status={state} error={errors}>
       <Card title="Details">
         <dl className="dl">
           <div><dt>Breed</dt><dd>{patient.breed}</dd></div>
@@ -41,11 +41,13 @@ export default function PatientDetailPage() {
           <div><dt>Chip</dt><dd>{patient.chipNumber}</dd></div>
         </dl>
       </Card>
+      </AsyncBoundary>
       <nav className="tabs" aria-label="Patient sections">
         <NavLink end to={`/patients/${id}`}>Appointments</NavLink>
         <NavLink to={`/patients/${id}/edit`}>Edit patient</NavLink>
       </nav>
       <Outlet />
+
       </>
   );
 }
