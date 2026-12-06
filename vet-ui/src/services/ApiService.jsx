@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const baseHost = import.meta.env.VITE_API_URL || 'http://localhost:4200';
+const baseHost = import.meta.env.VITE_API_URL || process.env.VITE_API_URL;
 
 export class ApiService {
   constructor(endpoint) {
