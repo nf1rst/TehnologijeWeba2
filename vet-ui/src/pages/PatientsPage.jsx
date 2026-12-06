@@ -126,8 +126,8 @@ export default function PatientsPage() {
             onSort={() => {}}
             renderActions={(row) => (
               <>
-                <Link to={`/patients/${row.id}/edit`} className="btn btn--ghost">Edit</Link>
-                <button type="button" className="btn btn--ghost" onClick={()=>handleDelete(row.id)}>Delete</button>
+                <Link to={`/patients/${row.id}/edit`} className="btn btn--ghost green">Edit</Link>
+                <button type="button" className="btn btn--ghost red" onClick={()=>handleDelete(row.id)}>Delete</button>
               </>
             )}
           />

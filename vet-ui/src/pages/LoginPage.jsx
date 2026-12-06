@@ -55,7 +55,7 @@ export default function LoginPage() {
 
           <div className="form__actions">
             <button type="submit" disabled={submitting} className="btn">{submitting? 'Submitting': 'Login'}</button>
-            <p>Don't have an account? <a href="/register"> Register here</a></p>
+            <p className='have-account'>Don't have an account? <a href="/register"> Register here</a></p>
           </div>
         </form>
       </Card>

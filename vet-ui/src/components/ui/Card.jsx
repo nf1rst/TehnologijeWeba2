@@ -1,4 +1,3 @@
-// Uses children (I3 requirement). Generic wrapper with optional title and actions.
 export default function Card({ title, actions, children }) {
   return (
     <section className="card">

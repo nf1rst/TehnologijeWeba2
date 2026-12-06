@@ -59,7 +59,7 @@ export default function RegisterPage(){
           <FormField label="Confirm Password" type="password" name="confirmPassword"/>
         <div className="form__actions">
             <button type="submit" disabled={submitting} className="btn">{submitting? 'Registering': 'Register'}</button>
-            <p>Already have an account? <a href="/login">Login here</a></p>
+            <p className="have-account">Already have an account? <a href="/login">Login here</a></p>
           </div>
         </form>
     </Card>
