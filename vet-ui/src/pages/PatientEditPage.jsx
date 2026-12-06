@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { speciesHttp } from '../services/SpeciesService.jsx';
 import { ownerHttp } from '../services/OwnerService.jsx';
 import { patientHttp } from '../services/PatientService.jsx';
+import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
 
 const INITIAL_VALUES = {
   name: '',
@@ -28,24 +29,33 @@ export default function PatientEditPage() {
   const [submitting, setSubmitting]=useState(false)
   const [error, setError]= useState(null)
   const [fieldErrors, setFieldErrors]=useState({})
+  const [state, setState]= useState('loading')
 
   function showError(err){
     console.error(err)
-    setError(err.response?.data?.message)
+    setError({
+      kind: err.respose?'other':'network',
+      message: err.response?.data?.message
+    })
   }
 
   useEffect(()=>{
-    speciesHttp.getAll().then(setSpecies).catch(showError)
-    ownerHttp.getAll().then(setOwners).catch(showError);
-  }, [])
+    setState('loading')
 
-  useEffect(()=>{
-    if(isEdit){
-      patientHttp
-      .getById(id)
-      .then(patient=>setValues({...INITIAL_VALUES, ...patient}))
-      .catch(showError)
-    }
+    const requests = [speciesHttp.getAll(), ownerHttp.getAll()]
+    if(isEdit) requests.push(patientHttp.getById(id))
+
+    Promise.all(requests)
+      .then(([speciesList, ownerList, patient])=>{
+        setSpecies(speciesList)
+        setOwners(ownerList)
+        setValues(patient ? {...INITIAL_VALUES, ...patient} : INITIAL_VALUES)
+        setState('succeeded')
+      })
+      .catch((err)=>{
+        showError(err)
+        setState('failed')
+      })
   }, [id])
 
   function handleChange(e){
@@ -89,7 +99,9 @@ export default function PatientEditPage() {
   }
 
   return (
+    <AsyncBoundary status={state} error={error}>
     <Card title={isEdit ? 'Edit patient' : 'New patient'}>
+
       <PatientForm
         values={values}
         fieldErrors={fieldErrors}
@@ -101,5 +113,6 @@ export default function PatientEditPage() {
         onCancel={() => navigate('/patients')}
       />
     </Card>
+    </AsyncBoundary>
   );
 }
