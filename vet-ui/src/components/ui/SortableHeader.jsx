@@ -1,5 +1,3 @@
-// One <th> that shows the sort direction and raises onSort(key).
-// direction: 'asc' | 'desc' | null
 export default function SortableHeader({ columnKey, label, direction, onSort }) {
   const ariaSort = direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none';
   const arrow = direction === 'asc' ? '▲' : direction === 'desc' ? '▼' : '↕';
