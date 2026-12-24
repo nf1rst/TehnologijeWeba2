@@ -1,20 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Card from "../components/ui/Card";
 import FormField from "../components/ui/FormField";
 import { registrationHttp } from "../services/RegistrationService";
 import { useNavigate } from "react-router-dom";
+import {useDispatch, useSelector} from "react-redux"
 
 export default function RegisterPage(){
-    const navigator = useNavigate()
-    const[errors, setErrors]=useState({})
-    const[serverError, setServerError]=useState('')
-    const[submitting, setSubmitting]=useState(false)
+    const navigate = useNavigate()
+    const dispatch = useDispatch()
 
+    const {status, error}=useSelector((state)=>state.auth)
+    const submitting =status==='loading'
+    const [errors, setErrors]=useState({})
+
+    useEffect(()=>{
+        dispatch(clearError())
+    }, [dispatch]) 
 
     async function handleSubmit(e){
         e.preventDefault();
         setErrors({})
-        setServerError('')
 
         const formData = new FormData(e.currentTarget);
         const name = formData.get('name')?.trim()
@@ -34,17 +39,10 @@ export default function RegisterPage(){
         }
 
         try{
-            setSubmitting(true)
-            var response =  await registrationHttp.register({name, email, password});
-            localStorage.setItem('token', response.token)
-            localStorage.setItem('user', JSON.stringify(response.user))
-            navigator('/login')
+            await dispatch(register({name, email, password})).unwrap()
+            navigate("/login")
         }
-        catch(err){
-            setServerError(err.response?.data?.message || 'Registration failed, please try again');        
-        }
-        finally{
-            setSubmitting(false)
+        catch{
         }
     }
 
@@ -58,7 +56,7 @@ export default function RegisterPage(){
           <FormField label="Password" type="password" name="password"/>
           <FormField label="Confirm Password" type="password" name="confirmPassword"/>
         <div className="form__actions auth">
-            <button type="submit" disabled={submitting} className="btn auth">{submitting? 'Registering': 'Register'}</button>
+            <button type="submit" disabled={submitting} className="btn auth">{submitting? 'Registering...': 'Register'}</button>
             <p className="have-account">Already have an account? <a href="/login">Login here</a></p>
           </div>
         </form>

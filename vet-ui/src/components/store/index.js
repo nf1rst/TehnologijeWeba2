@@ -4,11 +4,9 @@ import authReducer from './authSlice.js';
 export const store = configureStore({
   reducer: {
     auth: authReducer,
-    // patients: patientsReducer,   <- later slices go here
   },
 });
 
-// Runs after every state change: keep the saved login in sync, in one place
 store.subscribe(() => {
   const { token, user } = store.getState().auth;
   if (token) {
