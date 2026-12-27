@@ -17,7 +17,7 @@ export const fetchPatientById = createAsyncThunk('patient/fetchById', async (id,
     }
     catch(err){
         console.error(err)
-        rejectWithValue(err.response?.data?.message || 'Could not load patient')
+        rejectWithValue(toError(err))
     }
 });
 
@@ -51,7 +51,7 @@ export const insertPatients = createAsyncThunk('patients/insert', async(data, {r
     }
 })
 
-const initialState = {items:[], status:"idle", error:null}
+const initialState = {items:[], status:"idle", error:null, detailStatus:'idle', detailError:null}
 
 
 const patientSlice = createSlice({
@@ -77,13 +77,14 @@ const patientSlice = createSlice({
             state.error=null
         })
         builder.addCase(fetchPatientById.rejected, (state, action)=>{
-            state.error=action.payload
+            state.detailError=action.payload
             state.status='failed'
         })
         builder.addCase(fetchPatientById.fulfilled, (state, action)=>{
-            state.items=action.payload
-            state.error=null
             state.status='succeeded'
+            const index = state.items.findIndex(p=>p.id===action.payload.id)
+            if(index===-1) state.items.push(action.payload)
+            else state.items[index]=action.payload
         })
         builder.addCase(deletePatients.fulfilled, (state, action)=>{
             state.items=state.items.filter(p=>p.p.id!=action.payload)
