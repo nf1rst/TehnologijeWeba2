@@ -1,0 +1,61 @@
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { patientHttp } from "../../services/PatientService";
+
+export const fetchPatients= createAsyncThunk('patients', async(_, {rejectWithValue})=>{
+    try{
+        return await patientHttp.getAll()
+    }
+    catch(err){
+        console.log(err)
+        return rejectWithValue(toError(err))
+    }
+});
+
+export const fetchPatientById = createAsyncThunk('patient/fetchById', async (id, {rejectWithValue})=>{
+    try{
+        return await patientHttp.getById(id)
+    }
+    catch(err){
+        console.error(err)
+        rejectWithValue(err.response?.data?.message || 'Could not load patient')
+    }
+});
+
+export const deletePatients = createAsyncThunk('patients/delete', async(id, {rejectWithValue})=>{
+    try{
+        await patientHttp.delete(id)
+        return id;
+    }
+    catch(err){
+        console.err(err)
+        return rejectWithValue(err.response?.data?.message ||'Could not delete patient')
+    }
+})
+
+const initialState = {items:[], status:"idle", error:null}
+
+const patientSlice = createSlice({
+    name:"patients",
+    initialState:initialState,
+    reducers:{},
+    extraReducers:(builder)=>{
+        builder.addCase(fetchPatients.pending, (state)=>{
+            state.status='loading'
+            state.error=null
+        })
+        builder.addCase(fetchPatients.fulfilled, (state, action)=>{
+            state.items=action.payload
+            state.status='succeeded'
+            state.error=null
+        })
+        builder.addCase(fetchPatients.rejected, (state, action)=>{
+            state.error=action.payload
+            state.status='failed'
+        })
+        builder.addCase(deletePatients.fulfilled, (state, action)=>{
+            state.items=state.items.filter(p=>p.p.id!=action.payload)
+        })
+    }
+})
+
+export default patientSlice.reducer

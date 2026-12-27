@@ -1,54 +1,38 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import Card from '../components/ui/Card.jsx';
 import SearchBox from '../components/ui/SearchBox.jsx';
 import DataTable from '../components/ui/DataTable.jsx';
 import Pagination from '../components/ui/Pagination.jsx';
 import PatientFilters from '../components/patients/PatientFilters.jsx';
-import { useEffect, useState } from 'react';
-import { speciesHttp } from '../services/SpeciesService.jsx';
-import { confirm} from 'react-confirm-alert'
-import 'react-confirm-alert/style.css'
-import { patientHttp } from '../services/PatientService.jsx';
 import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
+import { fetchSpecies } from '../components/store/speciesSlice.js';
+import { fetchPatients, deletePatients } from '../components/store/patientSlice.js';
 
 export default function PatientsPage() {  
-  const [patients, setPatients]=useState([]);
-  const [species, setSpecies]=useState([]);
-  const [loading, setLoading]=useState(false);
-  const [error, setError] = useState(null);
+  const [deleteError, setDeleteError] = useState('');
   const [currentPage, setCurrentPage]= useState(1)
   const [postsPerPage, setPostsPerPage]=useState(10)
   const [search, setSearch]=useState('')
   const [selectedSpeciesId, setSelectedSpeciesID]= useState('')
   const [neuteredFilter, setNeuteredFilter]=useState('')
 
-  const [status, setStatus]=useState('loading')
+  const dispatch = useDispatch()
+  const {items: species, status:speciesStatus}= useSelector((state)=>state.species)
+  const {items: patients, status: patientStatus, error}= useSelector((state)=>state.patients)
 
   useEffect(()=>{
-    async function loadPatients(){
-      try{
-        setStatus('loading')
-        setLoading(true);
-        const patientRes = await patientHttp.getAll();
-        const speciesRes = await speciesHttp.getAll();
-
-        const patientsList = Array.isArray(patientRes)?patientRes:(patientRes?.data || patientRes?.items ||[]);
-        const speciesList = Array.isArray(speciesRes)?speciesRes:(speciesRes?.data || speciesRes?.items ||[]);
-
-        setPatients(patientsList);
-        setSpecies(speciesList);
-        setStatus('succeeded')
-      }
-      catch(err){
-        setError(err)
-        setStatus('failed')
-      }
-      finally{
-        setLoading(false)
-      }
+    if(speciesStatus==='idle') {
+      dispatch(fetchSpecies())
     }
-    loadPatients()
-  }, []); 
+  },[dispatch, speciesStatus])
+
+  useEffect(()=>{
+    if(patientStatus==='idle') {
+      dispatch(fetchPatients())
+    }
+  },[dispatch,patientStatus]) 
 
   
   const columns = [
@@ -64,32 +48,26 @@ export default function PatientsPage() {
   const query = search.trim().toLowerCase()
   const filteredPatients = safePatients.filter((patient)=>{
     const matchesSearch = !query ||[patient.name, patient.breed].some((val)=>String(val??'').toLowerCase().includes(query));
-
     const matchesSpecies = !selectedSpeciesId || String(patient.speciesId) === String(selectedSpeciesId);
-
     const matchesNeutered = !neuteredFilter ||String(patient.neutered) === String(neuteredFilter);
-
     return matchesSearch && matchesSpecies && matchesNeutered;
   });
 
   const totalPages = Math.max(1, Math.ceil(filteredPatients.length / postsPerPage));
-
   const lastPostIndex = currentPage * postsPerPage;
   const firstPostIndex = lastPostIndex - postsPerPage;
-
   const rows = filteredPatients.slice(firstPostIndex, lastPostIndex);
 
   async function handleDelete(patientId){
     // confirm alert - https://www.npmjs.com/package/react-confirm-alert
+    if(!window.confirm('Delete this patient? This action cannot be undone'))return;
     try{
-      if(await confirm({title:"Delete this patient?", message:"This action cannot be undone", tone:'danger'})){
-        await patientHttp.delete(patientId)
-        setPatients((prev=>prev.filter(p=>p.id!==patientId)))
-    }}
-    catch(err){
-      setError(err)
+      setDeleteError('')
+      await dispatch(deletePatients(patientId)).unwrap()
     }
-
+    catch(err){
+      setDeleteError(err)
+    }
   }
 
   return (
@@ -118,7 +96,7 @@ export default function PatientsPage() {
             setCurrentPage(1)
           }} />
         </div>
-        <AsyncBoundary status={status} error={error} >
+        <AsyncBoundary status={patientStatus === 'idle' ? 'loading' : patientStatus} error={error} isEmpty={filteredPatients.length===0} emptyTitle='No patients match' emptyHint='Try a different search or clear the boundary'>
           <DataTable
             columns={columns}
             rows={rows}
