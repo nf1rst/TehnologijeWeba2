@@ -30,9 +30,29 @@ export const deletePatients = createAsyncThunk('patients/delete', async(id, {rej
         console.err(err)
         return rejectWithValue(err.response?.data?.message ||'Could not delete patient')
     }
+});
+
+export const updatePatients = createAsyncThunk('patients/update', async({id, data}, {rejectWithValue})=>{
+    try{
+        return await patientHttp.update(id, data)
+    }
+    catch(err){
+        console.error(err)
+        return rejectWithValue(err.response?.data?.message || {message: 'Could not update patient'} )
+    }
+});
+
+export const insertPatients = createAsyncThunk('patients/insert', async(data, {rejectWithValue})=>{
+    try{
+        return await patientHttp.insert(data)
+    }
+    catch(err){
+        return rejectWithValue(err.response?.data?.message || {message: 'Could not save the patient'})
+    }
 })
 
 const initialState = {items:[], status:"idle", error:null}
+
 
 const patientSlice = createSlice({
     name:"patients",
@@ -52,8 +72,27 @@ const patientSlice = createSlice({
             state.error=action.payload
             state.status='failed'
         })
+        builder.addCase(fetchPatientById.pending, (state)=>{
+            state.status='loading'
+            state.error=null
+        })
+        builder.addCase(fetchPatientById.rejected, (state, action)=>{
+            state.error=action.payload
+            state.status='failed'
+        })
+        builder.addCase(fetchPatientById.fulfilled, (state, action)=>{
+            state.items=action.payload
+            state.error=null
+            state.status='succeeded'
+        })
         builder.addCase(deletePatients.fulfilled, (state, action)=>{
             state.items=state.items.filter(p=>p.p.id!=action.payload)
+        })
+        builder.addCase(updatePatients.fulfilled, (state, action)=>{
+            state.items = state.items.map(p=>p.id==action.payload.id ? action.payload:p)
+        })
+        builder.addCase(insertPatients.fulfilled, (state, action)=>{
+            state.items.push(action.payload)
         })
     }
 })
