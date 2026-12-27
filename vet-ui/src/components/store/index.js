@@ -2,12 +2,14 @@ import { configureStore } from '@reduxjs/toolkit';
 import authReducer from './authSlice.js';
 import speciesReducer from "./speciesSlice.js"
 import patientReducer from "./patientSlice.js"
+import ownerReducer from "./ownerSlice.js"
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     species: speciesReducer,
-    patients: patientReducer
+    patients: patientReducer,
+    owners: ownerReducer
   },
 });
 
