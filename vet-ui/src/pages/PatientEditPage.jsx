@@ -2,7 +2,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import Card from '../components/ui/Card.jsx';
 import PatientForm from '../components/patients/PatientForm.jsx';
 import { useEffect, useState } from 'react';
-import { ownerHttp } from '../services/OwnerService.jsx';
 import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';

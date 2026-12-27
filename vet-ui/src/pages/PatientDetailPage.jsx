@@ -1,44 +1,33 @@
 import { Outlet, NavLink, useParams } from 'react-router-dom';
 import Card from '../components/ui/Card.jsx';
-import { useEffect, useState } from 'react';
-import { patientHttp } from '../services/PatientService.jsx';
+import { useEffect } from 'react';
 import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
+import { fetchPatientById } from '../components/store/patientSlice.js';
+import { useSelector, useDispatch } from 'react-redux';
 
 export default function PatientDetailPage() {
   const { id } = useParams();
+  const dispatch = useDispatch()
 
-  const [patient, setPatient]=useState({})
-  const [errors, setErrors]=useState('')
-  const [state, setState]=useState('loading')
+  const patient = useSelector((state) => state.patients.items.find((p) => p.id === Number(id)));
+  const {detailsStatus, detailError} = useSelector(state=>state.patients)
 
   useEffect(()=>{
-    async function loadPatientData(){
-      try{
-        setState('loading')
-        var response= await patientHttp.getById(id)
-        setPatient(response)
-        setState('succeeded')
-      }
-      catch(err){
-        setErrors(err.response?.data?.message)
-        setState('failed')
-      }
-    }
-    if(id) loadPatientData(id)
-  },[id])
+    dispatch(fetchPatientById(id))
+  },[dispatch,id])
 
   return (
     <>
       <div className="page__head">
-        <h1>{patient.name}</h1>
+        <h1>{patient?.name}</h1>
       </div>
-      <AsyncBoundary status={state} error={errors}>
+      <AsyncBoundary status={detailsStatus==='idle'?'loading':detailsStatus} error={detailError}>
       <Card title="Details">
         <dl className="dl">
-          <div><dt>Breed</dt><dd>{patient.breed}</dd></div>
-          <div><dt>Born</dt><dd>{patient.dateOfBirth}</dd></div>
-          <div><dt>Weight</dt><dd>{patient.weightKg} kg</dd></div>
-          <div><dt>Chip</dt><dd>{patient.chipNumber}</dd></div>
+          <div><dt>Breed</dt><dd>{patient?.breed}</dd></div>
+          <div><dt>Born</dt><dd>{patient?.dateOfBirth}</dd></div>
+          <div><dt>Weight</dt><dd>{patient?.weightKg} kg</dd></div>
+          <div><dt>Chip</dt><dd>{patient?.chipNumber}</dd></div>
         </dl>
       </Card>
       </AsyncBoundary>
