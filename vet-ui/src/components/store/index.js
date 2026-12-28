@@ -3,13 +3,15 @@ import authReducer from './authSlice.js';
 import speciesReducer from "./speciesSlice.js"
 import patientReducer from "./patientSlice.js"
 import ownerReducer from "./ownerSlice.js"
+import appointmentReducer from "./appointmentSlice.js"
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     species: speciesReducer,
     patients: patientReducer,
-    owners: ownerReducer
+    owners: ownerReducer,
+    appointments: appointmentReducer
   },
 });
 

@@ -1,4 +1,3 @@
-// Appointments of one patient. key = id.
 export default function AppointmentList({ appointments, onCancel, onMarkDone, canEdit }) {
   return (
     <ul className="appt-list">

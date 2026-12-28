@@ -24,6 +24,7 @@ export default function AppLayout() {
         <Link to="/" className="brand">Vet Clinic</Link>
         <nav aria-label="Main" className="topbar__nav">
           <NavLink to="/patients">Patients</NavLink>
+          <NavLink to="/appointments/new">Book Appointment</NavLink>
         </nav>
         <div className="topbar__user">
           {user ? (

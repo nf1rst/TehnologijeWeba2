@@ -51,6 +51,16 @@ export const insertPatients = createAsyncThunk('patients/insert', async(data, {r
     }
 })
 
+export const getPatientsByTheirOwnersID = createAsyncThunk(`patients/ownerID`, async({ownerId},{rejectWithValue})=>{
+    try{
+        return await patientHttp.getPatientsForUser(ownerId)
+    }
+    catch(err){
+        console.error(err)
+        return rejectWithValue(err.reponse?.data?.message  || {message: 'Could not fetch pets by owner ID'})
+    }
+})
+
 const initialState = {items:[], status:"idle", error:null, detailStatus:'idle', detailError:null}
 
 
@@ -94,6 +104,18 @@ const patientSlice = createSlice({
         })
         builder.addCase(insertPatients.fulfilled, (state, action)=>{
             state.items.push(action.payload)
+        })
+        builder.addCase(getPatientsByTheirOwnersID.fulfilled, (state, action)=>{
+            state.status='succeeded'
+            state.items=action.payload
+        })
+        builder.addCase(getPatientsByTheirOwnersID.rejected, (state, action)=>{
+            state.detailError=action.payload
+            state.status='failed'
+        })
+        builder.addCase(getPatientsByTheirOwnersID.pending, (state)=>{
+            state.status='loading'
+            state.error=null
         })
     }
 })
