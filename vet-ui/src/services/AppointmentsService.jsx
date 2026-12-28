@@ -27,8 +27,8 @@ class AppointmentService extends ApiService{
         var reponse = this.instance.delete(`${id}`)
         return response.data;
     }
-    async updateStatus(id, params={}){
-        const response = await this.instance.patch(`/${id}`, params)
+    async update(id, data={}){
+        const response = await this.instance.put(`/${id}`, data)
         return response.data;
     }
 

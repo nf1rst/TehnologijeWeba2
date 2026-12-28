@@ -34,9 +34,9 @@ export const deleteAppointment = createAsyncThunk('appointments/delete', async({
     }
 });
 
-export const updateAppointmentStatus= createAsyncThunk('appointments/updateStatus', async({id, status}, {rejectWithValue})=>{
+export const updateAppointmentStatus= createAsyncThunk('appointments/updateStatus', async({id, data}, {rejectWithValue})=>{
     try{
-        return await appointmentHttp.updateStatus(id, status);
+        return await appointmentHttp.update(id, data);
     }
     catch(err){
         console.error(err)

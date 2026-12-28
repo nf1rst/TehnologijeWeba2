@@ -6,7 +6,7 @@ import { Link, NavLink, useParams } from 'react-router-dom';
 import { patientHttp } from '../services/PatientService.jsx';
 import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchAllAppointmentsByUserId } from '../components/store/appointmentSlice.js';
+import { fetchAllAppointmentsByUserId, updateAppointmentStatus } from '../components/store/appointmentSlice.js';
 
 export default function PatientAppointmentsTab() {
 
@@ -26,7 +26,9 @@ export default function PatientAppointmentsTab() {
   async function changeStatus(appointment, newStatus){
     try{
       setActionError('')
-      await dispatch(updateAppointmentStatus({id: appointment, status:newStatus}))
+      const {id, ...rest}=appointment
+      const updated = {...rest, status:newStatus}
+      await dispatch(updateAppointmentStatus({id: appointment.id, data:updated})).unwrap()
     }
     catch(err){
       setActionError(err)
@@ -37,7 +39,7 @@ export default function PatientAppointmentsTab() {
     <AsyncBoundary status={status==='idle'?'loading':status} error={error} emptyHint="Book the first appointment for this patient" emptyTitle='No appointments yet'>
     <Card title="Appointments" actions={<button type="button" className="btn">Book appointment</button>}>
       {error && <p className="field__error" role="alert">{error}</p>}
-        <AppointmentList appointments={appointments} canEdit onCancel={ a=>changeStatus(a, 'done')} onMarkDone={a=>changeStatus(a,'cancelled')} />
+        <AppointmentList appointments={appointments} canEdit onCancel={ a=>changeStatus(a, 'cancelled')} onMarkDone={a=>changeStatus(a,'done')} />
 
     </Card>
     </AsyncBoundary>
