@@ -13,21 +13,24 @@ class PatientService extends ApiService{
   }
 
   async insert(params={}){
-    var response = await this.instance.post('', params)
+    const response = await this.instance.post('', params)
     return response.data;
   }
 
   async getById(id){
-    var response = await this.instance.get(`/${id}`)
+    const response = await this.instance.get(`/${id}`)
     return response.data;
   }
 
   async delete(id){
-    var response = await this.instance.delete(`${id}`)
+    const response = await this.instance.delete(`${id}`)
     return response.data;
   }
 
-
+  async getPatientsForUser(ownerId){
+    const reponse = await this.instance.get(`patients`, {params: {ownerId}})
+    return response.data
+  }
 }
 
 export const patientHttp=new PatientService();

@@ -1,6 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { appointmentHttp } from "../../services/AppointmentsService";
-import { patientHttp } from "../../services/PatientService";
 
 
 export const fetchAllAppointmentsByUserId = createAsyncThunk('appointments/fetchByPatient', async({id}, {rejectWithValue})=>{
@@ -13,14 +12,13 @@ export const fetchAllAppointmentsByUserId = createAsyncThunk('appointments/fetch
     }
 });
 
-export const insertAppointment = createAsyncThunk('appointments/create', async({data}, {rejectWithValue})=>{
-    try{
-        return await appointmentHttp.create(data)
-    }
-    catch(err){
-        console.error(err)
-        return rejectWithValue(err.response?.data?.message ||'Could not save appointment')
-    }
+export const insertAppointment = createAsyncThunk('appointments/insert', async (data, { rejectWithValue }) => {
+  try {
+    return await appointmentHttp.insert(data);
+  } catch (err) {
+    console.error(err);
+    return rejectWithValue(err.response?.data || { message: 'Could not book the appointment.' });
+  }
 });
 
 export const deleteAppointment = createAsyncThunk('appointments/delete', async({id}, {rejectWithValue})=>{
@@ -63,11 +61,8 @@ export const appointmentSlice = createSlice({
             state.status='succeeded'
             state.items=action.payload
         })
-        builder.addCase(insertAppointment.fulfilled, (state, action)=>{
-            state.status='succeeded'
-            const index = state.items.findIndex(p=>p.id===action.payload.id)
-            if(index===-1) state.items.push(action.payload);
-            else state.items[index] = action.payload
+        builder.addCase(insertAppointment.fulfilled, (state, action) => {
+            state.items.push(action.payload);
         })
         builder.addCase(deleteAppointment.fulfilled, (state, action)=>{
             state.status='succeeded'

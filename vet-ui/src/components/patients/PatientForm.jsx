@@ -1,7 +1,5 @@
 import FormField from '../ui/FormField.jsx';
 
-//label type name 
-
 export default function PatientForm({ values = {}, fieldErrors = {}, species = [], owners = [], submitting = false, onChange, onSubmit, onCancel }) {
   const speciesOptions = species.map((s)=>({value: s.id, label :s.name}))
   const ownerOption = owners.map(o=>({value: o.id, label: `${o.firstName} ${o.lastName}`}))

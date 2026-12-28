@@ -6,25 +6,26 @@ class AppointmentService extends ApiService{
     }
 
     async getAll(){
-        var response = await this.instance.get('');
+        const response = await this.instance.get('');
         return response.data;
     }
-    async create(params={}){
-        var response = await this.instance.post('',params)
+    async insert(data) {
+        debugger
+        const response = await this.instance.post('', data);
         return response.data;
     }
     async updateToDone(appointmentId){
         const params={status:'done'}
-        var response =await this.instance.patch(`${appointmentId}`,params)
+        const response =await this.instance.patch(`${appointmentId}`,params)
         return response.data;
     }
     async getAppointmentsByPatientId(id){
         const params = {patientId: id}
-        var response = await this.instance.get(``, params);
+        const response = await this.instance.get(``, params);
         return response.data;
     }
     async deleteAppointment(id){
-        var reponse = this.instance.delete(`${id}`)
+        const reponse = this.instance.delete(`${id}`)
         return response.data;
     }
     async update(id, data={}){
