@@ -1,9 +1,7 @@
 import Card from '../components/ui/Card.jsx';
 import AppointmentList from '../components/appointments/AppointmentList.jsx';
 import { useEffect, useState } from 'react';
-import { appointmentHttp } from '../services/AppointmentsService.jsx';
-import { Link, NavLink, useParams } from 'react-router-dom';
-import { patientHttp } from '../services/PatientService.jsx';
+import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
 import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchAllAppointmentsByUserId, updateAppointmentStatus } from '../components/store/appointmentSlice.js';
@@ -11,7 +9,8 @@ import { fetchAllAppointmentsByUserId, updateAppointmentStatus } from '../compon
 export default function PatientAppointmentsTab() {
 
   const {id}= useParams(); //https://stackoverflow.com/questions/57444203/get-id-from-url-in-react-js
-  const dispatch  =useDispatch();
+  const dispatch = useDispatch();
+  const navigate = useNavigate()
 
   const {items, status, error}= useSelector(state=>state.appointments)
   const [actionError, setActionError]=useState('')
@@ -35,9 +34,12 @@ export default function PatientAppointmentsTab() {
     }
   }
 
+  async function handleNewAppointment(){
+    navigate("/appointments/new")
+  }
   return (
     <AsyncBoundary status={status==='idle'?'loading':status} error={error} emptyHint="Book the first appointment for this patient" emptyTitle='No appointments yet'>
-    <Card title="Appointments" actions={<button type="button" className="btn">Book appointment</button>}>
+    <Card title="Appointments" actions={<button type="button" className="btn" onClick={handleNewAppointment}>Book appointment</button>}>
       {error && <p className="field__error" role="alert">{error}</p>}
         <AppointmentList appointments={appointments} canEdit onCancel={ a=>changeStatus(a, 'cancelled')} onMarkDone={a=>changeStatus(a,'done')} />
 
