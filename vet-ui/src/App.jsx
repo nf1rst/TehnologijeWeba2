@@ -9,7 +9,8 @@ import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import BookAppointmentPage from './pages/BookAppointmentPage.jsx';
-import { SpeciesManagement } from './pages/SpeciesManagement.jsx';
+import SpeciesManagement  from './pages/SpeciesManagementPage.jsx';
+import SpeciesAddPage from './pages/SpeciesAddPage.jsx';
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="patients/new" element={<PatientEditPage />} />
           <Route path="appointments/new" element={<BookAppointmentPage/>} />
           <Route path="species/manage" element={<SpeciesManagement/>} />
+          <Route path="species/new" element={<SpeciesAddPage/>}></Route>
         </Route>
 
         {/* parameterized + nested */}

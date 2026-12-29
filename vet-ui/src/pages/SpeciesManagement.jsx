@@ -1,4 +1,0 @@
-export function SpeciesManagement(){
-    return <>
-    </>
-}
