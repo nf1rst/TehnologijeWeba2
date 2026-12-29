@@ -1,20 +1,15 @@
 import { useEffect, useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { logout } from '../components/store/authSlice';
 
 export default function AppLayout() {
-  const[user, setUser]=useState(null)
-  const location = useLocation()
+  const user = useSelector(state=>state.auth.user)
   const navigate = useNavigate()
-
-  useEffect(()=>{
-    const savedUser=localStorage.getItem('user')
-    setUser(savedUser?JSON.parse(savedUser):null)
-    }, [location])
+  const dispatch = useDispatch()
 
     function handleLogout(){
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
-      setUser(null)
+      dispatch(logout())
       navigate('/login')
     }
   return (
@@ -25,6 +20,10 @@ export default function AppLayout() {
         <nav aria-label="Main" className="topbar__nav">
           <NavLink to="/patients">Patients</NavLink>
           <NavLink to="/appointments/new">Book Appointment</NavLink>
+          {user && user.role==='staff'?
+          <NavLink to="/species/manage">Species Management</NavLink>:
+          <></>
+          }
         </nav>
         <div className="topbar__user">
           {user ? (
