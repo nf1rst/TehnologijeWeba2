@@ -5,7 +5,6 @@ import Card from '../components/ui/Card.jsx';
 import SearchBox from '../components/ui/SearchBox.jsx';
 import DataTable from '../components/ui/DataTable.jsx';
 import Pagination from '../components/ui/Pagination.jsx';
-import PatientFilters from '../components/patients/PatientFilters.jsx';
 import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
 import { deleteSpecies, fetchSpecies } from '../components/store/speciesSlice.js';
 
@@ -14,7 +13,6 @@ export default function SpeciesManagement(){
   const [currentPage, setCurrentPage]= useState(1)
   const [postsPerPage, setPostsPerPage]=useState(10)
   const [search, setSearch]=useState('')
-
 
   const dispatch = useDispatch()
   const {items: species, status:speciesStatus}= useSelector((state)=>state.species)
@@ -29,10 +27,13 @@ export default function SpeciesManagement(){
     { key: 'name', label: 'Name', sortable: true, render: (r) => <Link to={`/species/${r.id}`}>{r.name}</Link> },
   ];
 
-  const totalPages = Math.max(1, Math.ceil(species.length / postsPerPage));
+  const query = search.trim().toLowerCase()
+  const filteredSearch = species.filter(s=>s.name.toLowerCase().includes(query))
+
+  const totalPages = Math.max(1, Math.ceil(filteredSearch.length / postsPerPage));
   const lastPostIndex = currentPage * postsPerPage;
   const firstPostIndex = lastPostIndex - postsPerPage;
-  const rows = species.slice(firstPostIndex, lastPostIndex);
+  const rows = filteredSearch.slice(firstPostIndex, lastPostIndex);
 
   async function handleDelete(rowId){
     if(!window.confirm('Delete this patient? This action cannot be undone'))return;
