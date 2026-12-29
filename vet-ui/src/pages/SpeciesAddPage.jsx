@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import AsyncBoundary from "../components/ui/AsyncBoundary";
-import Card from "../components/ui/Card";
 import { fetchSpecies, insertSpecies } from "../components/store/speciesSlice";
 import SpeciesForm from "../components/species/SpeciesForm";
 

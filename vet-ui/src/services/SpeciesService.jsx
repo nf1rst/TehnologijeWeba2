@@ -5,8 +5,12 @@ class SpeciesService extends ApiService{
         super('/species')
     }
     async insert(params={}){
-        var response = await this.instance.post(``, params)
+        const response = await this.instance.post(``, params)
         return response.data;
+    }
+    async delete(id){
+        const response = await this.instance.delete(`${id}`)
+        return response.data
     }
 }
 

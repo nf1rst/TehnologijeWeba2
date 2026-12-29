@@ -7,8 +7,7 @@ import DataTable from '../components/ui/DataTable.jsx';
 import Pagination from '../components/ui/Pagination.jsx';
 import PatientFilters from '../components/patients/PatientFilters.jsx';
 import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
-import { fetchSpecies } from '../components/store/speciesSlice.js';
-import { fetchPatients, deletePatients } from '../components/store/patientSlice.js';
+import { deleteSpecies, fetchSpecies } from '../components/store/speciesSlice.js';
 
 export default function SpeciesManagement(){  
   const [deleteError, setDeleteError] = useState('');
@@ -35,6 +34,16 @@ export default function SpeciesManagement(){
   const firstPostIndex = lastPostIndex - postsPerPage;
   const rows = species.slice(firstPostIndex, lastPostIndex);
 
+  async function handleDelete(rowId){
+    if(!window.confirm('Delete this patient? This action cannot be undone'))return;
+    try{
+      setDeleteError('')
+      await dispatch(deleteSpecies(rowId)).unwrap()
+    }
+    catch(err){
+      setDeleteError(err)
+    }
+  }
   return (
     <>
       <div className="page__head">

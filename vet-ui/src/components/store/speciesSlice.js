@@ -22,6 +22,17 @@ export const insertSpecies = createAsyncThunk('species/insert', async({data}, {r
     }
 });
 
+export const deleteSpecies = createAsyncThunk('species/delete', async(id, {rejectWithValue})=>{
+    try{
+        await speciesHttp.delete(id)
+        return id
+    }
+    catch(err){
+        console.err(err)
+        return rejectWithValue(err.response?.data?.message ||'Could not delete species')
+    }
+});
+
 const initialState = {items: [], status:'idle', error:null}
 
 const speciesSlice = createSlice({
@@ -42,7 +53,12 @@ const speciesSlice = createSlice({
             state.error=action.payload
         })
         builder.addCase(insertSpecies.fulfilled, (state, action)=>{
+            state.status('succeeded')
             state.items.push(action.payload)
+        })
+        builder.addCase(deleteSpecies.fulfilled, (state, action)=>{
+            state.status='succeeded'
+            state.items=state.items.filter(p=>p.p.id!=action.payload)
         })
     }
 });
