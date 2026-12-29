@@ -65,7 +65,6 @@ export const appointmentSlice = createSlice({
             state.items.push(action.payload);
         })
         builder.addCase(deleteAppointment.fulfilled, (state, action)=>{
-            state.status='succeeded'
             state.items=state.items.filter(p=>p.p.id!=action.payload)
         })
         builder.addCase(updateAppointmentStatus.fulfilled, (state, action)=>{

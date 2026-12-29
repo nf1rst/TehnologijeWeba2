@@ -10,7 +10,6 @@ class AppointmentService extends ApiService{
         return response.data;
     }
     async insert(data) {
-        debugger
         const response = await this.instance.post('', data);
         return response.data;
     }

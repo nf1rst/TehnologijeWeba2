@@ -59,7 +59,7 @@ export default function SpeciesManagement(){
             setCurrentPage(1)
           }} label="Search species" placeholder="Name" />
         </div>
-        <AsyncBoundary status={speciesStatus === 'idle' ? 'loading' : speciesStatus} error={deleteError}  emptyTitle='No species match' emptyHint='Try a different search or clear the boundary'>
+        <AsyncBoundary status={speciesStatus === 'idle' ? 'loading' : speciesStatus} isEmpty={filteredSearch.length===0} error={deleteError}  emptyTitle='No species match' emptyHint='Try a different search or clear the boundary'>
           <DataTable
             columns={columns}
             rows={rows}

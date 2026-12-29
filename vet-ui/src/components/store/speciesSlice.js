@@ -53,12 +53,10 @@ const speciesSlice = createSlice({
             state.error=action.payload
         })
         builder.addCase(insertSpecies.fulfilled, (state, action)=>{
-            state.status('succeeded')
             state.items.push(action.payload)
         })
         builder.addCase(deleteSpecies.fulfilled, (state, action)=>{
-            state.status='succeeded'
-            state.items=state.items.filter(p=>p.p.id!=action.payload)
+            state.items=state.items.filter(s=>s.id!=action.payload)
         })
     }
 });
