@@ -12,6 +12,27 @@ export const fetchSpecies = createAsyncThunk('species/fetchAll', async(_, {rejec
     }
 });
 
+export const insertSpecies = createAsyncThunk('species/insert', async({data}, {rejectWithValue})=>{
+    try{
+        return await speciesHttp.insert(data)
+    }
+    catch(err){
+        console.log(err)
+        return rejectWithValue(err.response?.data?.message||'Could not save species')
+    }
+});
+
+export const deleteSpecies = createAsyncThunk('species/delete', async(id, {rejectWithValue})=>{
+    try{
+        await speciesHttp.delete(id)
+        return id
+    }
+    catch(err){
+        console.err(err)
+        return rejectWithValue(err.response?.data?.message ||'Could not delete species')
+    }
+});
+
 const initialState = {items: [], status:'idle', error:null}
 
 const speciesSlice = createSlice({
@@ -30,6 +51,12 @@ const speciesSlice = createSlice({
         builder.addCase(fetchSpecies.rejected, (state, action)=>{
             state.status='failed',
             state.error=action.payload
+        })
+        builder.addCase(insertSpecies.fulfilled, (state, action)=>{
+            state.items.push(action.payload)
+        })
+        builder.addCase(deleteSpecies.fulfilled, (state, action)=>{
+            state.items=state.items.filter(s=>s.id!=action.payload)
         })
     }
 });

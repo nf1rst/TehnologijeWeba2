@@ -83,13 +83,13 @@ export default function PatientEditPage() {
       else{
         dispatch(insertPatients(payload)).unwrap()
       }
-      navigate('/patients')
     }
     catch(err){
       setFieldErrors(err.fields ||{})
       setSaveError(err.message || 'Failed to save patient')
     }
     finally{
+      navigate('/patients')
       setSubmitting(false)
     }
   }

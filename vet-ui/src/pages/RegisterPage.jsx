@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import Card from "../components/ui/Card";
 import FormField from "../components/ui/FormField";
-import { registrationHttp } from "../services/RegistrationService";
 import { useNavigate } from "react-router-dom";
 import {useDispatch, useSelector} from "react-redux"
 
