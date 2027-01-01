@@ -12,7 +12,7 @@ export default function AppointmentForm({ values = {}, fieldErrors = [], patient
   return (
     <form className="form" noValidate onSubmit={onSubmit}>
       <FormField label="Patient" name="patientId" value={values.patientId ?? ''} onChange={onChange} error={fieldErrors.patientId} options={patientsOptions} />
-      <FormField label="Date" name="date" type="date" value={values.date ?? ''} onChange={onChange} error={fieldErrors.date} />
+      <FormField label="Date" name="date" type="date" value={values.date ?? ''} onChange={onChange} error={fieldErrors.date}/>
       <FormField label="Time" name="time" type="time" min="08:00" max="20:00" step="1800" value={values.time ?? ''} onChange={onChange} error={fieldErrors.time} />
       <FormField label="Reason" name="reason" value={values.reason ?? ''} onChange={onChange} error={fieldErrors.reason} />
       <FormField label="Price estimation (EUR)" name="price" type="number" hint="Press 'Calculate price' for an estimate" value={values.price ?? ''} onChange={onChange} error={fieldErrors.price} />

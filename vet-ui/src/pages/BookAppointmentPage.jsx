@@ -18,7 +18,7 @@ export default function BookAppointmentPage(){
     const [values, setValues]= useState(INITIAL_VALUES)
     const [submitting, setSubmitting]= useState(false)
     const [saveError, setSaveError]=useState('')
-    const [fieldErrors, setFieldError]=useState('')
+    const [fieldErrors, setFieldErrors]=useState({})
     
     useEffect(()=>{
         if(patientStatus==='idle'){
@@ -33,9 +33,18 @@ export default function BookAppointmentPage(){
 
     async function handleSubmit(e){
         e.preventDefault()
-        setSubmitting(true)
         setSaveError('')
-        setFieldError({})
+        setFieldErrors({})
+
+        const selectedDateFormat = new Date(values.time ? `${values.date}T${values.time}` : `${values.date}T00:00`)
+        const now = new Date()
+        
+        if(Number.isNaN(selectedDateFormat.getTime()) ||selectedDateFormat<=now){
+            setFieldErrors({date:'The appointment cannot be booked in the past, please try again'})
+            return
+        }
+
+        setSubmitting(true)
 
         const payload = {
             patientId: Number(values.patientId),
@@ -43,13 +52,13 @@ export default function BookAppointmentPage(){
             time: values.time,
             reason: values.reason,
         };
-        console.log('payload: ',payload)
+
         try{
             await dispatch(insertAppointment(payload)).unwrap();
             navigate(`/patients/${payload.patientId}`)
         }
         catch(err){
-            setFieldError(err.fields || {})
+            setFieldErrors(err.fields || {})
             setSaveError(err.message ||'Could not book the appointment')
         }
         finally{
