@@ -7,15 +7,16 @@ import DataTable from '../components/ui/DataTable.jsx';
 import Pagination from '../components/ui/Pagination.jsx';
 import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
 import { deleteSpecies, fetchSpecies } from '../components/store/speciesSlice.js';
+import { usePagination } from '../../hooks/usePagination.jsx';
 
 export default function SpeciesManagement(){  
   const [deleteError, setDeleteError] = useState('');
-  const [currentPage, setCurrentPage]= useState(1)
-  const [postsPerPage, setPostsPerPage]=useState(10)
   const [search, setSearch]=useState('')
 
   const dispatch = useDispatch()
   const {items: species, status:speciesStatus}= useSelector((state)=>state.species)
+
+  const { rows, page, pages, pageSize, setPage, setPageSize, resetPage }=usePagination(species)
 
   useEffect(()=>{
     if(speciesStatus==='idle') {
@@ -29,11 +30,6 @@ export default function SpeciesManagement(){
 
   const query = search.trim().toLowerCase()
   const filteredSearch = species.filter(s=>s.name.toLowerCase().includes(query))
-
-  const totalPages = Math.max(1, Math.ceil(filteredSearch.length / postsPerPage));
-  const lastPostIndex = currentPage * postsPerPage;
-  const firstPostIndex = lastPostIndex - postsPerPage;
-  const rows = filteredSearch.slice(firstPostIndex, lastPostIndex);
 
   async function handleDelete(rowId){
     if(!window.confirm('Delete this patient? This action cannot be undone'))return;
@@ -71,9 +67,9 @@ export default function SpeciesManagement(){
               </>
             )}
           />
-          <Pagination page={currentPage} pages={totalPages} pageSize={postsPerPage} onPageChange={(newPage)=>setCurrentPage(newPage)} onPageSizeChange={(newSize)=>{
-            setPostsPerPage(newSize);
-            setCurrentPage(1);
+          <Pagination page={page} pages={pages} pageSize={pageSize} onPageChange={(newPage)=>setCurrentPage(newPage)} onPageSizeChange={(newSize)=>{
+            setPageSize(newSize);
+            setPage(1);
           }} />
       </AsyncBoundary>
 
