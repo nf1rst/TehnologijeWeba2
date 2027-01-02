@@ -67,7 +67,7 @@ export default function SpeciesManagement(){
               </>
             )}
           />
-          <Pagination page={page} pages={pages} pageSize={pageSize} onPageChange={(newPage)=>setCurrentPage(newPage)} onPageSizeChange={(newSize)=>{
+          <Pagination page={page} pages={pages} pageSize={pageSize} onPageChange={(newPage)=>setPage(newPage)} onPageSizeChange={(newSize)=>{
             setPageSize(newSize);
             setPage(1);
           }} />
