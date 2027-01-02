@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux';
 import { fetchSpecies } from '../components/store/speciesSlice.js';
 import { fetchPatientById, fetchPatients, insertPatients, updatePatients } from '../components/store/patientSlice.js';
 import { fetchAllOwners } from '../components/store/ownerSlice.js';
+import { useForm } from '../../hooks/useForm.jsx';
 
   const INITIAL_VALUES = {
   name: '',
@@ -26,12 +27,13 @@ export default function PatientEditPage() {
   const navigate = useNavigate();
   const dispatch = useDispatch()
 
-  const [values, setValues]=useState(INITIAL_VALUES)
   const [loadStatus, setLoadStatus]=useState('loading')
   const [loadError, setLoadError]=useState(null)
   const [submittting, setSubmitting] = useState(false)
   const [saveError, setSaveError]=useState('')
   const [fieldErrors, setFieldErrors] = useState({})
+
+  const {values, setValues, handleChange} = useForm(INITIAL_VALUES)
 
   const species = useSelector(state=>state.species.items)
   const owners = useSelector(state=> state.owners.items)
@@ -54,10 +56,6 @@ export default function PatientEditPage() {
       })
   }, [dispatch, id, isEdit])
 
-  function handleChange(e){
-    const {name, type, value, checked} = e.target
-    setValues({...values, [name]: type ==='checkbox'? checked:value})
-  }
 
   async function handleSubmit(e){
     e.preventDefault()
