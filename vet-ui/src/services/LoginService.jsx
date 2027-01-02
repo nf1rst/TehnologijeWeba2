@@ -7,7 +7,7 @@ class LoginService extends ApiService{
     }
 
     async login(payload){
-        var response = await this.instance.post('', payload)
+        const response = await this.instance.post('', payload)
         return response.data;
     }
 

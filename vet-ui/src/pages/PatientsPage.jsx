@@ -9,11 +9,11 @@ import PatientFilters from '../components/patients/PatientFilters.jsx';
 import AsyncBoundary from '../components/ui/AsyncBoundary.jsx';
 import { fetchSpecies } from '../components/store/speciesSlice.js';
 import { fetchPatients, deletePatients } from '../components/store/patientSlice.js';
+import { usePagination } from '../../hooks/usePagination.jsx';
 
 export default function PatientsPage() {  
   const [deleteError, setDeleteError] = useState('');
-  const [currentPage, setCurrentPage]= useState(1)
-  const [postsPerPage, setPostsPerPage]=useState(10)
+
   const [search, setSearch]=useState('')
   const [selectedSpeciesId, setSelectedSpeciesID]= useState('')
   const [neuteredFilter, setNeuteredFilter]=useState('')
@@ -21,6 +21,8 @@ export default function PatientsPage() {
   const dispatch = useDispatch()
   const {items: species, status:speciesStatus}= useSelector((state)=>state.species)
   const {items: patients, status: patientStatus, error}= useSelector((state)=>state.patients)
+
+  const {rows, page, pages, postsPerPage, setPage, setPageSize, resetPage}=usePagination(patients)
 
   useEffect(()=>{
     if(speciesStatus==='idle') {
@@ -52,11 +54,6 @@ export default function PatientsPage() {
     const matchesNeutered = !neuteredFilter ||String(patient.neutered) === String(neuteredFilter);
     return matchesSearch && matchesSpecies && matchesNeutered;
   });
-
-  const totalPages = Math.max(1, Math.ceil(filteredPatients.length / postsPerPage));
-  const lastPostIndex = currentPage * postsPerPage;
-  const firstPostIndex = lastPostIndex - postsPerPage;
-  const rows = filteredPatients.slice(firstPostIndex, lastPostIndex);
 
   async function handleDelete(patientId){
     // confirm alert - https://www.npmjs.com/package/react-confirm-alert
@@ -109,7 +106,7 @@ export default function PatientsPage() {
               </>
             )}
           />
-          <Pagination page={currentPage} pages={totalPages} pageSize={postsPerPage} onPageChange={(newPage)=>setCurrentPage(newPage)} onPageSizeChange={(newSize)=>{
+          <Pagination page={page} pages={pages} pageSize={postsPerPage} onPageChange={(newPage)=>setPage(newPage)} onPageSizeChange={(newSize)=>{
             setPostsPerPage(newSize);
             setCurrentPage(1);
           }} />
